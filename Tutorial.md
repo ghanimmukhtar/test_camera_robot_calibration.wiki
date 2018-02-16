@@ -43,8 +43,7 @@ For the *crustcrawler* arm those three parameters are to put as *crustcrawler_ar
 -  *automatic_calibration_test.launch :*  
 
    This file is in the *launch* folder and it launches the robot mover (for now only crustcralwer mover) to move the arm randomly around in front of the vision sensor to automatically capture the per-determined in the parameters. If we want to use this automatic version of the calibration we have to input the correct initial orientation that will make sure that the marker is in the FoV of the vision sensor. As an example, for the configuration shown in the image below : 
-
-![automatic camera robot calibration with crustcrawler](https://github.com/ghanimmukhtar/test_camera_robot_calibration/blob/master/photos/orientation.JPG) 
+![automatic camera robot calibration with crustcrawler](https://github.com/robotsthatdream/test_camera_robot_calibration/blob/master/photos/orientation.JPG)
 
 The quaternion values are taken from Moveit! and put in *automatic_camera_robot_calibration.cpp*, so if the setup changes one will need to get another appropriate values and put them there. 
 
