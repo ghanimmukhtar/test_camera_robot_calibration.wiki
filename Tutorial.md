@@ -34,7 +34,7 @@ All the main files are in the *data* and *launch* folders, they are presented he
    - *babbling_arm :* Same as before but it was added initially to be used with dual arm robot (BAXTER and PR2)
    - *secondary_arm :* Same as before but it was added initially to be used with dual arm robots.
 
-For the *crustcrawler* arm those three parameters are to put as *crustcrawler_arm* when we are using *[crustcrawler_moveit_config](https://github.com/robotsthatdream/crustcrawler_dream/tree/master/crustcrawler_moveit_config)* and as *arm* when we are using *[crustcrawler_moveit_config_grasping](https://github.com/robotsthatdream/crustcrawler_dream/tree/master/crustcrawler_moveit_config_grasping)* as it will be explained below.
+For the *crustcrawler* arm those three parameters are to put as *crustcrawler_arm* when we are using *[crustcrawler_moveit_config](https://github.com/robotsthatdream/crustcrawler_dream/tree/master/crustcrawler_moveit_config)*.
 
 - *test_camera_robot_calibration.launch :*
 
@@ -42,7 +42,79 @@ For the *crustcrawler* arm those three parameters are to put as *crustcrawler_ar
 
 -  *automatic_calibration_test.launch :*  
 
-   This file is in the *launch* folder and it launches the robot mover (for now only crustcralwer mover) to move the arm randomly around in front of the vision sensor to automatically capture the per-determined in the parameters. If we want to use this automatic version of the calibration we have to input the correct initial orientation that will make sure that the marker is in the FoV of the vision sensor. 
+   This file is in the *launch* folder and it launches the robot mover (for now only crustcralwer mover) to move the arm randomly around in front of the vision sensor to automatically capture the per-determined in the parameters. If we want to use this automatic version of the calibration we have to input the correct initial orientation that will make sure that the marker is in the FoV of the vision sensor. As an example, for the configuration shown in the image below : 
 
+![automatic camera robot calibration with crustcrawler](https://github.com/ghanimmukhtar/test_camera_robot_calibration/blob/master/photos/orientation.JPG) 
 
+The quaternion values are taken from Moveit! and put in *automatic_camera_robot_calibration.cpp*, so if the setup changes one will need to get another appropriate values and put them there. 
+
+# Example running automatic camera robot calibration
+
+  - Parameters configuration : 
+
+  | parameter | value |
+  | --- | --- |
+  | marker_size | 0.04 |
+  | robot | crustcrawler |
+  | camera | kinect_v2 |
+  | epsilon | 0.04 |
+  | number_of_points | 10 |
+  | babbling_group | crustcrawler_arm |
+  | babbling_arm | crustcrawler_arm |
+  | secondary_arm | crustcrawler_arm |
+
+  - Fix the marker on end effector : 
+
+   To do this we use *[crustcrawler_moveit_config_grasping](https://github.com/robotsthatdream/crustcrawler_dream/tree/master/crustcrawler_moveit_config_grasping)* to control the gripper to hold tightly the marker. The instruction are given below : 
+   - Start robot controller, open a terminal : 
+     ```
+     cd catkin_ws
+     source devel/setup.bash
+     roslaunch cool_crustcrawler_controller cool_crustcrawler_controller.launch
+     ``` 
+
+    - Start moveit group, so open another terminal and  : 
+      ```
+      cd catkin_ws
+      source devel/setup.bash
+      roslaunch crustcrawler_moveit_config_grasping demo.launch simulation:=false kinect2:=false
+      ```
+
+    - Then using moveit Rviz interface move the arm to extended pose and then move the gripper to open position and fix the marker on it. The open position is choose in such a way to make it hold the marker (with the size shown in the picture above) to the gripper tight enough so that it doesn't fall during the movements. If you change marker size and want to change the openness of the gripper you can put the appropriate values in *[crustcrawler.srdf](https://github.com/robotsthatdream/crustcrawler_dream/blob/master/crustcrawler_moveit_config_grasping/config/crustcrawler.srdf)*.
+
+ 
+  - Do the calibration : 
     
+    After the marker is fixed to the end effector it is time to do the real calibration, it goes as follows : 
+
+    - Open five terminals, navigate to catkin workspace and source the ```devel/setup.bash``` in all of them then in the first one : 
+    ```
+    roslaunch crustcrawler_hw dynamixels_moveit.launch
+    ```
+
+    Second one : 
+    ```
+    rosrun crustcrawler_interface joint_trajectory_action_server.py
+    ```
+
+    Third one : 
+    ```
+    roslaunch crustcrawler_moveit_config demo.launch simulation:=false kinect2:=false
+    ```
+
+    Fourth one : 
+    ```
+    roslaunch test_camera_robot_calibration test_camera_robot_calibration.launch
+    ```
+    wait till there is an image showing the camera view stable.
+
+    Fifth one : 
+    ```
+    roslaunch test_camera_robot_calibration automatic_calibration_test.launch 
+    ```
+    after it launches, it will ask you to press enter when you are ready, so do that.
+
+
+After the process finishes, measurements are taken to a number equal to the parameter *number_of_points* you see the results in the fourth terminal, it looks as follows (at the end of it) : 
+```
+   
